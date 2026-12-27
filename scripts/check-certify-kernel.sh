@@ -118,6 +118,14 @@ for d in "$own.viewEntry" "$own.valueEntry" "$own.boolEntry" "$own.lambdaEntry" 
   passes "${d%.*}" "$d" certifiedElf_so
 done
 passes "$sys" "$sys.clockHelperEntry" certifiedElf_so
+clock=Examples.ClockReplay
+for d in "$clock.clockEntrypoint" "$clock.slotEntrypoint" "$clock.bufferEntrypoint"; do
+  passes "$clock" "$d" certifiedElf_so
+  if grep -q "read-back not available" "$work/$d.log"; then
+    echo "FAIL: $d was not read back"
+    exit 1
+  fi
+done
 # The same error refused in the entry function and in a function inlined into it.
 root=LeanSVM.Verify.RootReturnTest
 passes "$root" "$root.entry" certifiedElf_so
